@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>hébergemant (licée MHA)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Poppins:wght@400;600&family=Playfair+Display:wght@400;600&family=Space+Grotesk:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#e4d9f7; --ink:#14181f; --muted:#5a5470; --panel:#fff; --line:#cdbfe6; --accent:#1a3aa8;
+  --con:#bda4ec; --con-ink:#2e1a5c; --con-hi:#36118a; --con-line:#8c6fd0; --con-bar:#a086de; --con-hover:#c9b3f1; --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --code:#0e1320; --code-ink:#dfe6f1;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#1b1630;--ink:#e6e9ef;--muted:#9aa4b5;--panel:#141a26;--line:#283142;--accent:#8fb0ff;}
+}
+:root[data-theme="dark"]{--bg:#1b1630;--ink:#e6e9ef;--muted:#9aa4b5;--panel:#141a26;--line:#283142;--accent:#8fb0ff;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font)}
+main{max-width:860px;margin:0 auto;padding:40px 20px 64px}
+h1{font:600 2rem/1.15 var(--font);margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 28px;max-width:60ch}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Consolas,"Courier New",monospace}
+
+/* Console = sommaire */
+.con{background:var(--con);color:var(--con-ink);border:2px solid var(--con-line);border-radius:24px;overflow:hidden;box-shadow:0 10px 28px rgba(70,40,140,.18);margin-bottom:36px}
+.con-bar{background:var(--con-bar);color:var(--con-ink);padding:8px 18px;font-size:.8rem;font-weight:600}
+.con-body{padding:14px 16px;font-size:.92rem;line-height:1.7;overflow-x:auto}
+.con a{color:var(--con-hi);text-decoration:none;display:inline-block;border-radius:8px;padding:0 6px}
+.con a:hover,.con a:focus-visible{background:var(--con-ink);color:var(--con);outline:none}
+.con .row{display:flex;gap:18px;flex-wrap:wrap}
+.cur{display:inline-block;width:.6em;height:1.05em;background:var(--con-ink);vertical-align:text-bottom;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+
+/* Outils */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.tools input{flex:1 1 220px;min-width:0;font:inherit;padding:9px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px}
+.tools input:focus-visible,.chip:focus-visible,summary:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip{font:inherit;font-size:.9rem;padding:7px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.addbtn{font:inherit;font-size:.9rem;font-weight:600;padding:7px 16px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);border-radius:999px;cursor:pointer}
+.ghost{font:inherit;font-size:.9rem;padding:7px 16px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
+.addbtn:focus-visible,.ghost:focus-visible,.add input:focus-visible,.add select:focus-visible,.add textarea:focus-visible,.del:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.add{display:grid;grid-template-columns:1fr 140px;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin:12px 0}
+.add[hidden]{display:none}
+.add label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted)}
+.add .wide,.add .err,.add .acts{grid-column:1/-1}
+.add input,.add select,.add textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:9px 12px;width:100%}
+.add textarea{font-size:.85rem;resize:vertical}
+.add .err{margin:0;color:#e0524a;font-size:.9rem}
+.add .acts{display:flex;gap:10px}
+.del{margin-top:12px;font:inherit;font-size:.85rem;padding:5px 14px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;cursor:pointer}
+@media (max-width:520px){.add{grid-template-columns:1fr}}
+#gate{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+#gate[hidden]{display:none}
+.gate-card{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:28px 24px;width:100%;max-width:340px;text-align:center}
+.gate-card h2{font:600 1.3rem/1.2 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 6px}
+.gate-card p{margin:0 0 16px;color:var(--muted);font-size:.95rem}
+.gate-card input{font:inherit;font-size:1.4rem;letter-spacing:.4em;text-align:center;width:100%;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);margin-bottom:12px}
+.gate-card input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gate-card .addbtn{width:100%;padding:10px}
+#gErr{min-height:1.4em;margin:10px 0 0;color:#e0524a;font-size:.9rem}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.share span{font-size:.85rem;color:var(--muted);margin-right:2px}
+.sh{font:inherit;font-size:.85rem;padding:5px 14px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block}
+.sh:hover{background:var(--bg)}
+.sh:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shmsg{margin:8px 0 0;font-size:.85rem;color:var(--muted);min-height:1.3em}
+.hello{font-size:2.3rem;margin:28px 0 8px}
+.tile{display:flex;flex-direction:column;gap:6px;max-width:420px;padding:28px 30px;margin-top:28px;background:var(--con);color:var(--con-ink);border:2px solid var(--con-line);border-radius:28px;text-decoration:none;box-shadow:0 10px 28px rgba(70,40,140,.18);transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);box-shadow:0 16px 34px rgba(70,40,140,.28);background:var(--con-hover)}
+.tile:active{transform:translateY(0)}
+.tile:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.tile-name{font-size:1.6rem;font-weight:600;font-family:var(--font)}
+.tile-meta{font-size:.95rem;opacity:.85}
+.back{display:inline-block;margin-bottom:18px;padding:6px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;text-decoration:none;font-size:.9rem}
+.back:hover{background:var(--bg)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:20px 0}
+.grid .tile{margin-top:0;max-width:none;padding:22px}
+.idel{margin-top:12px;font:inherit;font-size:.85rem;padding:5px 14px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;cursor:pointer}
+.filerow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:20px;padding:12px 16px;margin-bottom:12px}
+.filerow .idel{margin-top:0}
+.filerow .desc{flex-basis:100%;margin-top:0}
+.filerow .desc a{color:var(--accent);word-break:break-all}
+.cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mv{display:flex;gap:8px;justify-content:center}
+.sh:disabled{opacity:.4;cursor:default}
+.grid.reorder .tile{pointer-events:none}
+#home{display:flex;flex-direction:column}
+#home[hidden]{display:none}
+#home .tools{order:10;margin-top:18px}
+#syncNote{order:11}
+.mvh{display:none}
+#home.reorder .mvh{display:flex;gap:8px;margin-top:10px}
+.gate-card .ghost{width:100%;padding:10px;margin-top:8px}
+#gPseudo,#sPseudo{letter-spacing:normal;font-size:1.1rem}
+.gate-card .gl{display:block;text-align:left;font-size:.85rem;color:var(--muted);margin:0 0 4px 4px}
+.gate-card select{font:inherit;font-size:1.05rem;width:100%;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);margin-bottom:12px}
+.gate-card select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#gCode{letter-spacing:normal;font-size:1.1rem}
+#gStepLogin .addbtn,#gStepSignup .addbtn{margin-top:4px}
+#logoutBtn{align-self:flex-start;order:1;margin:-10px 0 18px}
+#fabAdmin{display:none}
+body.show-admin #fabAdmin{display:block}
+.fab button{position:relative}
+#fabAdmin[data-n]::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d33;color:#fff;font-size:.75rem;line-height:20px;text-align:center}
+#home a[href="#message"]{order:6}
+body:not(.guest) #home a[href="#message"]{display:none}
+.h2{font:600 1.15rem/1.3 var(--font);margin:26px 0 10px}
+.who{font-weight:600}
+.msgrow,.person{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:18px;padding:12px 16px;margin-bottom:10px}
+.msgrow .when,.person .st{color:var(--muted);font-size:.85rem}
+.msgrow p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+.tag-new{background:var(--accent);color:var(--bg);border-radius:999px;padding:1px 9px;font-size:.75rem;margin-left:8px}
+.msgrow.reply{border-left-color:var(--muted);margin:10px 0 0 14px}
+.msgrow .rrep{margin-top:8px}
+.rtxt{display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);resize:vertical}
+.rtxt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rsend{margin-top:8px}
+.person .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:.88rem}
+.person select{font:inherit;padding:4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.on{color:#2e9d57;font-weight:600}
+.rban{font:inherit;font-size:.85rem;padding:4px 14px;border:1px solid #d33;background:transparent;color:#d33;border-radius:999px;cursor:pointer}
+.tile.locked{opacity:.55;cursor:not-allowed;box-shadow:none}
+.tile.locked:hover,.tile.locked:focus-visible{transform:none;background:var(--con);box-shadow:none}
+body.guest #addBtn,body.guest #addItemBtn,body.guest #addFileBtn,body.guest #addUrlBtn,body.guest #addCaseBtn,body.guest #reorderBtn,body.guest #homeReorder,body.guest .idel,body.guest .del,body.guest .mv,body.guest .mvh,body.guest #addForm,body.guest #itemForm,body.guest #urlForm,body.guest #caseForm,body.guest #fileNote{display:none!important}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+#cookie{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--panel);color:var(--ink);border:2px solid var(--con-line);border-radius:24px;padding:16px 20px;box-shadow:0 12px 32px rgba(70,40,140,.25);font-size:.9rem}
+#cookie[hidden]{display:none}
+#cookie p{margin:0;flex:1 1 260px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;flex-direction:column;gap:10px}
+.fab button{width:48px;height:48px;border-radius:50%;border:2px solid var(--con-line);background:var(--con);color:var(--con-ink);font-size:1.25rem;cursor:pointer;box-shadow:0 6px 18px rgba(70,40,140,.25)}
+.fab button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.panel{position:fixed;right:16px;bottom:calc(134px + env(safe-area-inset-bottom,0px));z-index:16;width:min(320px,calc(100vw - 32px));background:var(--panel);color:var(--ink);border:2px solid var(--con-line);border-radius:24px;padding:18px;box-shadow:0 14px 36px rgba(70,40,140,.3);max-height:70vh;overflow:auto}
+.panel[hidden]{display:none}
+.panel h2{font:600 1.1rem/1.2 var(--font);margin:0 0 12px}
+.panel label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:.92rem}
+.panel input[type=color]{width:48px;height:34px;padding:0;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer}
+.panel select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:170px}
+.panel .small{margin:0 0 12px;color:var(--muted);font-size:.85rem}
+.tracks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tracks li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* Liste */
+details{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:20px;overflow:hidden;margin-bottom:12px}
+summary{cursor:pointer;padding:14px 16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.name{font-weight:600;font-size:1.02rem}
+.ext{color:var(--accent)}
+.desc{display:block;color:var(--muted);font-size:.95rem;margin-top:2px}
+.body{padding:0 16px 16px}
+.use{font-size:.9rem;color:var(--muted);margin:0 0 10px}
+.codewrap{position:relative}
+pre{margin:0;background:var(--code);color:var(--code-ink);padding:16px;overflow-x:auto;font-size:.85rem;line-height:1.55;border-radius:16px}
+.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;padding:4px 10px;background:#25304a;color:#fff;border:1px solid #3a4766;border-radius:999px;cursor:pointer}
+.copy:hover{background:#31405f}
+.empty{padding:28px 0;color:var(--muted)}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="gate-card">
+    <h2>Bienvenue</h2>
+    <p id="gLead">Connectez-vous ou créez un compte.</p>
+    <div id="gStep0">
+      <button class="addbtn" id="gToLogin" type="button">Se connecter</button>
+      <button class="ghost" id="gToSignup" type="button">Créer un compte</button>
+    </div>
+    <div id="gStepLogin" hidden>
+      <div id="gPseudoBox">
+        <label class="gl" for="gPseudo">Pseudo</label>
+        <input id="gPseudo" type="text" maxlength="24" autocomplete="username" placeholder="Votre pseudo">
+      </div>
+      <label class="gl" for="gRole">Rôle</label>
+      <select id="gRole">
+        <option value="guest">Invité</option>
+        <option value="admin">Administrateur</option>
+        <option value="dev">Développeur</option>
+      </select>
+      <div id="gSecure" hidden>
+        <div id="gCodeBox">
+          <label class="gl" for="gCode" id="gCodeLbl">Code</label>
+          <input id="gCode" type="password" autocomplete="off" maxlength="40" placeholder="Code">
+        </div>
+        <div id="gPinBox">
+          <label class="gl" for="gPin">Série de 5 chiffres</label>
+          <input id="gPin" type="password" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="•••••">
+        </div>
+      </div>
+      <button class="addbtn" id="gLoginGo" type="button">Se connecter</button>
+      <button class="ghost" data-back type="button">Retour</button>
+    </div>
+    <div id="gStepSignup" hidden>
+      <p>Choisissez un pseudo et une série de 5 chiffres à retenir. Votre rôle sera « Invité ».</p>
+      <label class="gl" for="sPseudo">Pseudo</label>
+      <input id="sPseudo" type="text" maxlength="24" autocomplete="username" placeholder="Votre pseudo">
+      <label class="gl" for="sPin">Série de 5 chiffres</label>
+      <input id="sPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="5" placeholder="•••••">
+      <button class="addbtn" id="gSignupGo" type="button">Créer mon compte</button>
+      <button class="ghost" data-back type="button">Retour</button>
+    </div>
+    <p id="gErr" role="alert"></p>
+  </div>
+</div>
+<main id="app" hidden>
+  <section id="home">
+    <h1 class="hello">Heureux de vous revoir, <span id="helloName">Valentin</span></h1>
+    <button class="ghost" id="logoutBtn" type="button">Se déconnecter</button>
+    <p class="sub">Que voulez-vous ouvrir aujourd’hui ?</p>
+    <a class="tile" href="#scripts">
+      <span class="tile-name mono">Mes scripts</span>
+      <span class="tile-meta" id="tileCount"></span>
+    </a>
+    <a class="tile" href="#triche">
+      <span class="tile-name mono">Script de triche</span>
+      <span class="tile-meta" id="triCount"></span>
+    </a>
+    <a class="tile" href="#dll">
+      <span class="tile-name mono">.DLL</span>
+      <span class="tile-meta" id="dllCount"></span>
+    </a>
+    <a class="tile" href="#exposee">
+      <span class="tile-name mono">Exposée</span>
+      <span class="tile-meta" id="expCount"></span>
+    </a>
+    <a class="tile" href="#revision">
+      <span class="tile-name mono">Révision</span>
+      <span class="tile-meta" id="revCount"></span>
+    </a>
+    <a class="tile" href="#message"><span class="tile-name mono">Message</span><span class="tile-meta" id="msgMeta">Contacter un développeur</span></a>
+    <a class="count" id="admBanner" href="#admin" hidden style="order:12;margin-top:18px;color:var(--accent);font-weight:600"></a>
+    <div class="tools"><button class="ghost" id="homeReorder" type="button">Réorganiser les cases</button></div>
+    <p class="count" id="syncNote" style="margin-top:22px"></p>
+  </section>
+  <div id="lib" hidden>
+  <a class="back" href="#accueil">‹ Accueil</a>
+  <h1>Mes scripts</h1>
+  <p class="sub">Programmes batch et scripts que j’utilise au quotidien. Ouvrez un script, lisez-le, puis copiez-le.</p>
+
+  <div class="con mono" role="navigation" aria-label="Sommaire des scripts">
+    <div class="con-bar">C:\scripts</div>
+    <div class="con-body">
+      <div>C:\scripts&gt; dir /b</div>
+      <div class="row" id="dir"></div>
+      <div>C:\scripts&gt; <span class="cur" aria-hidden="true"></span></div>
+    </div>
+  </div>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="Rechercher un script" aria-label="Rechercher un script">
+    <button class="chip" data-t="all" aria-pressed="true">Tous</button>
+    <button class="chip" data-t="bat" aria-pressed="false">.bat</button>
+    <button class="chip" data-t="ps1" aria-pressed="false">.ps1</button>
+    <button class="chip" data-t="sh" aria-pressed="false">.sh</button>
+    <button class="chip" data-t="vbs" aria-pressed="false">.vbs</button>
+    <button class="chip" data-t="exe" aria-pressed="false">.exe</button>
+    <button class="addbtn" id="addBtn" type="button">+ Ajouter</button>
+  </div>
+  <div class="add" id="addForm" hidden>
+    <label>Titre<input id="fTitle" type="text" placeholder="Ex. : sauvegarde-photos"></label>
+    <label>Type<select id="fType"><option value="bat">.bat</option><option value="vbs">.vbs</option></select></label>
+    <label class="wide">Description (facultatif)<input id="fDesc" type="text"></label>
+    <label class="wide">Code du script<textarea id="fCode" class="mono" rows="7" spellcheck="false" placeholder="@echo off&#10;echo Bonjour"></textarea></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <div class="acts"><button class="addbtn" id="fSave" type="button">Enregistrer</button><button class="ghost" id="fCancel" type="button">Annuler</button></div>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="list"></div>
+
+  <footer>Les scripts de départ sont des exemples. Vos ajouts (scripts, cases, fiches de fichiers) sont enregistrés dans la mémoire du site et gardés aussi sur cet appareil.</footer>
+  </div>
+  <div id="tri" hidden>
+    <a class="back" href="#accueil">‹ Accueil</a>
+    <h1 id="triTitle">Script de triche</h1>
+    <p class="sub" id="triSub">Une case par jeu. Ouvrez une case pour voir ses scripts.</p>
+    <div class="grid" id="caseGrid"></div>
+    <div class="tools"><button class="addbtn" id="addCaseBtn" type="button">+ Ajouter une case</button><button class="ghost" id="reorderBtn" type="button">Réorganiser</button></div>
+    <div class="add" id="caseForm" hidden>
+      <label class="wide">Nom de la case<input id="cName" type="text" placeholder="Ex. : Valorant"></label>
+      <p class="err" id="cErr" role="alert"></p>
+      <div class="acts"><button class="addbtn" id="cSave" type="button">Enregistrer</button><button class="ghost" id="cCancel" type="button">Annuler</button></div>
+    </div>
+  </div>
+  <div id="cas" hidden>
+    <a class="back" id="casBack" href="#triche">‹ Script de triche</a>
+    <h1 id="casTitle"></h1>
+    <div class="tools"><button class="addbtn" id="addItemBtn" type="button">+ Ajouter un script</button><button class="ghost" id="addFileBtn" type="button" hidden>+ Ajouter un fichier</button><input id="fileInput" type="file" multiple hidden><button class="ghost" id="addUrlBtn" type="button" hidden>+ Ajouter un URL</button></div>
+    <p class="count" id="fileNote" hidden>Le fichier lui-même n’est pas conservé : la page garde seulement sa fiche (nom, taille, date).</p>
+    <div class="add" id="itemForm" hidden>
+      <label class="wide">Titre<input id="iTitle" type="text"></label>
+      <label class="wide">Code du script<textarea id="iCode" class="mono" rows="7" spellcheck="false"></textarea></label>
+      <p class="err" id="iErr" role="alert"></p>
+      <div class="acts"><button class="addbtn" id="iSave" type="button">Enregistrer</button><button class="ghost" id="iCancel" type="button">Annuler</button></div>
+    </div>
+    <div class="add" id="urlForm" hidden>
+      <label class="wide">Titre (facultatif)<input id="uTitle" type="text"></label>
+      <label class="wide">Adresse (URL)<input id="uUrl" type="url" inputmode="url" placeholder="https://…"></label>
+      <p class="err" id="uErr" role="alert"></p>
+      <div class="acts"><button class="addbtn" id="uSave" type="button">Enregistrer</button><button class="ghost" id="uCancel" type="button">Annuler</button></div>
+    </div>
+    <p class="count" id="iCount"></p>
+    <div id="iList"></div>
+  </div>
+  <div id="adm" hidden>
+    <a class="back" href="#accueil">‹ Accueil</a>
+    <h1>Administration</h1>
+    <p class="sub" id="admNote">Gérez les personnes qui visitent le site : rôles, restrictions et bannissements.</p>
+    <div class="add" id="admLogin" hidden>
+      <label class="wide">Code administrateur<input id="admCode" type="password" autocomplete="off"></label>
+      <div class="acts"><button class="addbtn" id="admGo" type="button">Valider</button></div>
+    </div>
+    <h2 class="h2">Messages reçus</h2>
+    <div id="admMsgs"></div>
+    <h2 class="h2">Personnes</h2>
+    <div id="admPeople"></div>
+  </div>
+  <div id="msg" hidden>
+    <a class="back" href="#accueil">‹ Accueil</a>
+    <h1>Message</h1>
+    <p class="sub">Une question, un souci, une demande ? Écrivez au développeur. Ses réponses apparaîtront ici.</p>
+    <div id="mmReplies"></div>
+    <div class="grid"><div class="cell"><a class="tile" id="mmTile" href="#message"><span class="tile-name mono">Contacter un développeur</span><span class="tile-meta">Écrire un message</span></a></div></div>
+    <div class="add" id="mmForm" hidden>
+      <p class="count wide" style="margin:0">Votre pseudo (<span id="mmPseudo"></span>) sera visible par le développeur et les administrateurs.</p>
+      <label class="wide">Votre message<textarea id="mmText" rows="6" maxlength="1000"></textarea></label>
+      <p class="err" id="mmErr" role="alert"></p>
+      <div class="acts"><button class="addbtn" id="mmSend" type="button">Envoyer</button><button class="ghost" id="mmClose" type="button">Fermer</button></div>
+    </div>
+    <p class="count" id="mmInfo"></p>
+    <div id="mmSent"></div>
+  </div>
+  <div class="fab">
+    <button id="fabAdmin" type="button" aria-label="Administration" title="Administration">🛡️</button>
+    <button id="fabMusic" type="button" aria-label="Musique" title="Musique">♪</button>
+    <button id="fabPerso" type="button" aria-label="Personnaliser le site" title="Personnaliser le site">🎨</button>
+  </div>
+  <div class="panel" id="persoPanel" role="dialog" aria-label="Personnaliser le site" hidden>
+    <h2>Personnaliser le site</h2>
+    <label>Couleur du fond <input type="color" id="pBg" value="#e4d9f7"></label>
+    <label>Couleur des cases <input type="color" id="pCase" value="#bda4ec"></label>
+    <label>Police d’écriture <select id="pFont"><option value="plex">IBM Plex Sans</option><option value="poppins">Poppins</option><option value="playfair">Playfair Display</option><option value="grotesk">Space Grotesk</option><option value="georgia">Georgia</option><option value="machine">Machine (monospace)</option></select></label>
+    <button class="ghost" id="pReset" type="button">Réinitialiser</button>
+  </div>
+  <div class="panel" id="musicPanel" role="dialog" aria-label="Musique" hidden>
+    <h2>Musique</h2>
+    <p class="small">Chaque titre s’ouvre dans Spotify, dans un nouvel onglet.</p>
+    <ul class="tracks">
+      <li><span>Bedrott</span><a class="sh" href="https://open.spotify.com/search/bedrott" target="_blank" rel="noopener">Écouter</a></li>
+      <li><span>Shotgun</span><a class="sh" href="https://open.spotify.com/search/shotgun" target="_blank" rel="noopener">Écouter</a></li>
+      <li><span>Unhappy</span><a class="sh" href="https://open.spotify.com/search/unhappy" target="_blank" rel="noopener">Écouter</a></li>
+    </ul>
+  </div>
+</main>
+
+<div id="cookie" role="dialog" aria-label="Cookies" hidden>
+  <p>Ce site utilise des cookies et le stockage de votre appareil pour mémoriser votre accès et vos ajouts. Aucun suivi, aucune publicité.</p>
+  <button class="addbtn" id="cookieOk" type="button">J’ai compris</button>
+</div>
+<script>
+/* Base de données en ligne (facultatif, pour l'hébergement sur GitHub) : renseignez l'adresse et la clé publique de votre projet Supabase. */
+var SUPA = {url:"https://bmfiduchuroetnqhrsxm.supabase.co", key:"sb_publishable_lJzJ6REjv1aVtgQ0HKFpgA_4W4EEMzC"};
+var SCRIPTS = [
+ {id:"sauvegarde", file:"sauvegarde.bat", type:"bat", desc:"Copie le dossier Documents vers un disque de sauvegarde.",
+  use:"Double-cliquez sur le fichier. Adaptez SRC et DST à vos dossiers.",
+  code:String.raw`@echo off
+setlocal
+set SRC=%USERPROFILE%\Documents
+set DST=D:\Sauvegardes\Documents
+robocopy "%SRC%" "%DST%" /MIR /R:2 /W:5 /LOG:"%DST%\..\sauvegarde.log"
+echo Sauvegarde terminee.
+pause`},
+ {id:"nettoyage", file:"nettoyage-temp.bat", type:"bat", desc:"Vide le dossier des fichiers temporaires de Windows.",
+  use:"Fermez vos programmes avant de le lancer.",
+  code:String.raw`@echo off
+echo Suppression des fichiers temporaires...
+del /q /f /s "%TEMP%\*" >nul 2>&1
+for /d %%D in ("%TEMP%\*") do rd /s /q "%%D" >nul 2>&1
+echo Termine.
+pause`},
+ {id:"reseau", file:"test-reseau.bat", type:"bat", desc:"Teste la connexion à une adresse avec ping et tracert.",
+  use:"Saisissez une adresse IP ou un nom de site quand le script la demande.",
+  code:String.raw`@echo off
+set /p HOTE=Adresse a tester (ex: 8.8.8.8) : 
+ping -n 4 %HOTE%
+tracert %HOTE%
+pause`},
+ {id:"renommer", file:"renommer-photos.ps1", type:"ps1", desc:"Renomme les JPG d’un dossier en photo_001, photo_002…",
+  use:"Lancez-le dans PowerShell, depuis le dossier des photos.",
+  code:String.raw`$i = 1
+Get-ChildItem -Filter *.jpg | Sort-Object Name | ForEach-Object {
+    $nouveau = "photo_{0:D3}.jpg" -f $i
+    Rename-Item $_.FullName $nouveau
+    $i++
+}`},
+ {id:"serveur", file:"sauvegarde-serveur.sh", type:"sh", desc:"Archive un site web et supprime les archives de plus de 14 jours.",
+  use:"À planifier avec cron. Rendez-le exécutable avec chmod +x.",
+  code:String.raw`#!/bin/bash
+DATE=$(date +%F)
+tar -czf "/backup/site-$DATE.tar.gz" /var/www/html
+find /backup -name "site-*.tar.gz" -mtime +14 -delete`},
+ {id:"exe-sauvegarde", file:"sauvegarde.exe", type:"exe", desc:"Programme .exe qui copie Documents vers un disque de sauvegarde.",
+  use:"Enregistrez ce code dans sauvegarde.cs, puis glissez-le sur compiler-en-exe.bat : vous obtenez sauvegarde.exe.",
+  code:String.raw`using System;
+using System.Diagnostics;
+
+class Sauvegarde {
+    static void Main() {
+        string src = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        string dst = @"D:\Sauvegardes\Documents";
+        Console.WriteLine("Sauvegarde de " + src + " vers " + dst);
+        var p = Process.Start("robocopy", "\"" + src + "\" \"" + dst + "\" /MIR /R:2 /W:5");
+        p.WaitForExit();
+        Console.WriteLine("Terminee. Appuyez sur une touche.");
+        Console.ReadKey();
+    }
+}`},
+ {id:"exe-nettoyage", file:"nettoyage-temp.exe", type:"exe", desc:"Programme .exe qui vide le dossier des fichiers temporaires.",
+  use:"Enregistrez ce code dans nettoyage-temp.cs, puis glissez-le sur compiler-en-exe.bat.",
+  code:String.raw`using System;
+using System.IO;
+
+class Nettoyage {
+    static void Main() {
+        string tmp = Path.GetTempPath();
+        int n = 0;
+        foreach (string f in Directory.GetFiles(tmp)) {
+            try { File.Delete(f); n++; } catch { }
+        }
+        foreach (string d in Directory.GetDirectories(tmp)) {
+            try { Directory.Delete(d, true); n++; } catch { }
+        }
+        Console.WriteLine(n + " elements supprimes.");
+        Console.ReadKey();
+    }
+}`},
+ {id:"exe-reseau", file:"test-reseau.exe", type:"exe", desc:"Programme .exe qui teste la connexion à une adresse (4 pings).",
+  use:"Enregistrez ce code dans test-reseau.cs, puis glissez-le sur compiler-en-exe.bat.",
+  code:String.raw`using System;
+using System.Net.NetworkInformation;
+
+class TestReseau {
+    static void Main() {
+        Console.Write("Adresse a tester (ex: 8.8.8.8) : ");
+        string hote = Console.ReadLine();
+        using (var ping = new Ping()) {
+            for (int i = 0; i < 4; i++) {
+                try {
+                    var r = ping.Send(hote, 2000);
+                    Console.WriteLine(r.Status == IPStatus.Success ? "Reponse en " + r.RoundtripTime + " ms" : "Echec : " + r.Status);
+                } catch (Exception e) { Console.WriteLine("Erreur : " + e.Message); break; }
+            }
+        }
+        Console.ReadKey();
+    }
+}`},
+ {id:"compiler", file:"compiler-en-exe.bat", type:"bat", desc:"Transforme un fichier .cs en .exe, sans rien installer.",
+  use:"Glissez un fichier .cs sur ce script. L’.exe apparaît à côté du fichier.",
+  code:String.raw`@echo off
+set CSC=%windir%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
+if not exist "%CSC%" set CSC=%windir%\Microsoft.NET\Framework\v4.0.30319\csc.exe
+if "%~1"=="" (
+  echo Glissez un fichier .cs sur ce script.
+  pause
+  exit /b
+)
+"%CSC%" /nologo /target:exe /out:"%~dpn1.exe" "%~1"
+echo.
+echo Fichier cree : %~dpn1.exe
+pause`}
+];
+
+var state = {t:"all", q:""};
+var KEY = "scripts-perso";
+var CASES = [{id:"case-cs2", name:"CS2", group:"triche", items:[]}, {id:"case-dll-cs2", name:"CS2", group:"dll", items:[]}, {id:"case-exp-francais", name:"Français", group:"exposee", items:[]}];
+var CKEY = "cases-triche";
+var curCase = null;
+var curGroup = "triche";
+var GNAMES = {triche:"Script de triche", dll:".DLL", exposee:"Exposée", revision:"Révision"};
+var REV = ["Histoire","Français","Maths","SNT","SES","Anglais","Physique-chimie","SVT","Espagnol"];
+function ensureRevision(){
+  if(CASES.some(function(c){return c.group==="revision";})){return;}
+  REV.forEach(function(n,i){CASES.push({id:"case-rev-"+i,name:n,group:"revision",items:[]});});
+}
+function cntG(g){return CASES.filter(function(x){return (x.group||"triche")===g;}).length;}
+function loadCases(){try{var r=localStorage.getItem(CKEY);if(r){var a=JSON.parse(r);if(Array.isArray(a)&&a.length){CASES=a;}}}catch(e){}
+  CASES.forEach(function(c){if(!c.group){c.group="triche";}});
+  if(!CASES.some(function(c){return c.group==="dll";})){CASES.push({id:"case-dll-cs2",name:"CS2",group:"dll",items:[]});}
+  if(!CASES.some(function(c){return c.group==="exposee";})){CASES.push({id:"case-exp-francais",name:"Français",group:"exposee",items:[]});}
+  ensureRevision();
+}
+function saveCases(){try{localStorage.setItem(CKEY,JSON.stringify(CASES));}catch(e){}pushDb();}
+function caseById(id){return CASES.filter(function(c){return c.id===id;})[0];}
+function renderCases(){
+  var list=CASES.filter(function(c){return c.group===curGroup;});
+  var gr=document.getElementById("caseGrid");
+  gr.className="grid"+(reorder?" reorder":"");
+  gr.innerHTML=list.map(function(c,i){
+    var n=c.items.length;
+    return '<div class="cell"><a class="tile" href="#'+c.id+'"><span class="tile-name mono">'+esc(c.name)+'</span><span class="tile-meta">'+n+(n>1?' éléments':' élément')+'</span></a>'+(reorder?mvRow(c.id,i,list.length):'')+'</div>';
+  }).join("")||'<p class="empty">Aucune case pour l’instant. Ajoutez la première avec le bouton ci-dessous.</p>';
+}
+function renderItems(c){
+  document.getElementById("casTitle").textContent=c.name;
+  var n=c.items.length;
+  document.getElementById("iCount").textContent=n?(n+(n>1?" éléments":" élément")):"Cette case est vide pour l’instant.";
+  document.getElementById("iList").innerHTML=c.items.map(function(it){
+    if(it.kind==="doc"){return '<div class="filerow"><span class="name">'+esc(it.title)+'</span><span>'+(it.store==="supa"?'<button class="sh" type="button" data-doc="'+esc(it.asset)+'">Ouvrir</button>':'<a class="sh" href="/_blob/'+esc(it.asset)+'" target="_blank" rel="noopener">Ouvrir</a>')+' <button class="idel" type="button" data-c="'+c.id+'" data-i="'+it.id+'">Retirer</button></span><span class="desc">'+esc(fmtSize(it.size))+', ajouté le '+esc(it.date)+'. Stocké sur le site.</span></div>';}
+    if(it.kind==="url"){return '<div class="filerow"><span class="name">'+esc(it.title)+'</span><button class="idel" type="button" data-c="'+c.id+'" data-i="'+it.id+'">Retirer</button><span class="desc"><a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.url)+'</a></span></div>';}
+    if(it.kind==="file"){return '<div class="filerow"><span class="name mono">'+esc(it.title)+'</span><button class="idel" type="button" data-c="'+c.id+'" data-i="'+it.id+'">Retirer</button><span class="desc">'+esc(fmtSize(it.size))+', ajouté le '+esc(it.date)+'. Fiche seulement : le fichier n’est pas conservé.</span></div>';}
+    return '<details><summary><span class="name mono">'+esc(it.title)+'</span></summary><div class="body"><div class="codewrap"><button class="copy icopy" type="button" data-c="'+c.id+'" data-i="'+it.id+'">Copier</button><pre class="mono"><code>'+esc(it.code)+'</code></pre></div><button class="idel" type="button" data-c="'+c.id+'" data-i="'+it.id+'">Supprimer ce script</button></div></details>';
+  }).join("");
+}
+function showView(keep){
+  var h=location.hash.replace("#","");
+  var view="lib", c=null;
+  if(h===""||h==="accueil"){view="home";}
+  else if(h==="admin"){view="adm";}
+  else if(h==="message"){view="msg";}
+  else if(h==="triche"||h==="dll"||h==="exposee"||h==="revision"){view="tri";curGroup=h;}
+  else if(h.indexOf("case-")===0){c=caseById(h);if(c){view="cas";curGroup=c.group||"triche";}else{view="tri";}}
+  if(!canGroup(curGroup)&&(view==="tri"||view==="cas")){view="home";c=null;}
+  if(view==="adm"&&!showPanel()){view="home";}
+  ["home","tri","cas","lib","adm","msg"].forEach(function(v){document.getElementById(v).hidden=(v!==view);});
+  var n=SCRIPTS.length, k=CASES.length;
+  document.getElementById("tileCount").textContent=n+(n>1?" scripts":" script");
+  var kt=cntG("triche"), kd=cntG("dll"), ke=cntG("exposee");
+  document.getElementById("triCount").textContent=kt+(kt>1?" cases":" case");
+  document.getElementById("dllCount").textContent=kd+(kd>1?" cases":" case");
+  document.getElementById("expCount").textContent=ke+(ke>1?" cases":" case");
+  var kr=cntG("revision");document.getElementById("revCount").textContent=kr+(kr>1?" cases":" case");lockTiles();
+  var gname=GNAMES[curGroup]||"Script de triche";
+  if(view==="tri"){document.getElementById("triTitle").textContent=gname;document.getElementById("triSub").textContent=(curGroup==="exposee"||curGroup==="revision")?"Une case par sujet. Ouvrez une case pour voir son contenu.":"Une case par jeu. Ouvrez une case pour voir ses scripts.";renderCases();}
+  if(view==="cas"){curCase=c;var bk=document.getElementById("casBack");bk.href="#"+curGroup;bk.textContent="‹ "+gname;renderItems(c);var fb=document.getElementById("addFileBtn");fb.hidden=false;fb.textContent=(curGroup==="triche"?"+ Ajouter un exécuteur":((curGroup==="exposee"||curGroup==="revision")?"+ Ajouter un document":"+ Ajouter un fichier"));document.getElementById("fileNote").hidden=false;document.getElementById("fileNote").textContent=(curGroup==="exposee"||curGroup==="revision")?"Stockés sur le site : PDF, images, vidéos mp4 ou webm, fichiers texte, Markdown, CSV ou JSON ("+((window.claude&&window.claude.use)?"20":"3")+" Mo max). Les autres formats (Word par exemple) : fiche seulement.":"Le fichier lui-même n’est pas conservé : la page garde seulement sa fiche (nom, taille, date).";document.getElementById("addUrlBtn").hidden=(curGroup!=="exposee"&&curGroup!=="revision");}
+  if(view==="adm"){panelWatch();renderAdmin();}
+  if(view==="msg"){renderMsg();}
+  if(view==="lib"){openFromHash();}else if(keep!==true){window.scrollTo(0,0);}
+}
+function closeCaseForm(){document.getElementById("caseForm").hidden=true;document.getElementById("cErr").textContent="";document.getElementById("cName").value="";}
+function closeItemForm(){document.getElementById("itemForm").hidden=true;document.getElementById("iErr").textContent="";document.getElementById("iTitle").value="";document.getElementById("iCode").value="";}
+var DBREF = null, dbSynced = false, dirty = false, lastPush = 0;
+function setSync(t){var el=document.getElementById("syncNote");if(el){el.textContent=t;}}
+function pushDb(){
+  if(!DBREF&&supaOn()){if(ROLE==="dev"){supaPush();}return;}
+  if(!DBREF||ROLE!=="dev"){return;}
+  if(!dbSynced){dirty=true;return;}
+  lastPush=Date.now();
+  var body={scripts:SCRIPTS.filter(function(s){return s.custom;}),cases:CASES,perso:PERSO,homeOrder:HOME_ORDER,updatedAt:lastPush};
+  DBREF.set(JSON.parse(JSON.stringify(body))).then(function(){setSync("Mémoire du site : enregistré.");},function(){setSync("Enregistrement en ligne impossible : vos ajouts restent sur cet appareil.");});
+}
+function applyRemote(d){
+  var rs=Array.isArray(d.scripts)?JSON.parse(JSON.stringify(d.scripts)):[];
+  SCRIPTS=rs.concat(SCRIPTS.filter(function(s){return !s.custom;}));
+  if(Array.isArray(d.cases)&&d.cases.length){CASES=JSON.parse(JSON.stringify(d.cases));}
+  CASES.forEach(function(c){if(!c.group){c.group="triche";}if(!c.items){c.items=[];}});
+  if(!CASES.some(function(c){return c.group==="dll";})){CASES.push({id:"case-dll-cs2",name:"CS2",group:"dll",items:[]});}
+  if(!CASES.some(function(c){return c.group==="exposee";})){CASES.push({id:"case-exp-francais",name:"Français",group:"exposee",items:[]});}
+  ensureRevision();
+  try{localStorage.setItem(KEY,JSON.stringify(SCRIPTS.filter(function(s){return s.custom;})));localStorage.setItem(CKEY,JSON.stringify(CASES));}catch(e){}
+  if(d.perso&&typeof d.perso==="object"){PERSO={bg:d.perso.bg||"",cas:d.perso.cas||"",font:d.perso.font||""};try{localStorage.setItem(PKEY,JSON.stringify(PERSO));}catch(e){}applyPerso();}
+  if(Array.isArray(d.homeOrder)){HOME_ORDER=normHome(d.homeOrder);try{localStorage.setItem(HKEY,JSON.stringify(HOME_ORDER));}catch(e){}applyHomeOrder();}
+  renderDir();render();showView(true);
+}
+function initDb(){
+  if(!(window.claude&&window.claude.use)){return;}
+  setSync("Mémoire du site : connexion…");
+  var timer=setTimeout(function(){setSync("Mémoire du site injoignable pour l’instant : vos ajouts restent sur cet appareil.");},10000);
+  window.claude.use("db").then(function(db){
+    if(!db){clearTimeout(timer);setSync("Mémoire du site non disponible ici : vos ajouts restent sur cet appareil.");return;}
+    DBREF=db.doc("site/state");DBP=db;initIdentity();
+    DBREF.onSnapshot(function(snap){
+      if(snap.metadata&&snap.metadata.fromCache){return;}
+      clearTimeout(timer);
+      var was=dbSynced; dbSynced=true;
+      if(!was&&(dirty||!snap.exists)){dirty=false;pushDb();setSync("Mémoire du site : synchronisée.");return;}
+      if(snap.exists){var d=snap.data();if(d&&d.updatedAt!==lastPush){applyRemote(d);}}
+      setSync("Mémoire du site : synchronisée.");
+    },function(){clearTimeout(timer);setSync("Mémoire du site injoignable : vos ajouts restent sur cet appareil.");});
+  },function(){clearTimeout(timer);setSync("Mémoire du site non disponible ici : vos ajouts restent sur cet appareil.");});
+}
+var PERSO = {bg:"", cas:"", font:""};
+var PKEY = "perso-site";
+var FONTS = {
+  plex:'"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif',
+  poppins:'Poppins,"IBM Plex Sans",system-ui,sans-serif',
+  playfair:'"Playfair Display",Georgia,serif',
+  grotesk:'"Space Grotesk","IBM Plex Sans",system-ui,sans-serif',
+  georgia:'Georgia,"Times New Roman",serif',
+  machine:'"IBM Plex Mono",ui-monospace,Consolas,"Courier New",monospace'
+};
+function hex2rgb(h){var n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];}
+function rgb2hex(a){return "#"+a.map(function(v){return ("0"+Math.max(0,Math.min(255,Math.round(v))).toString(16)).slice(-2);}).join("");}
+function mix(h,t,k){var a=hex2rgb(h),b=hex2rgb(t);return rgb2hex(a.map(function(v,i){return v+(b[i]-v)*k;}));}
+function lum(h){var a=hex2rgb(h).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];}
+function applyPerso(){
+  var r=document.documentElement.style;
+  ["--bg","--ink","--muted","--panel","--line","--accent","--con","--con-ink","--con-hi","--con-line","--con-bar","--con-hover","--font"].forEach(function(p){r.removeProperty(p);});
+  if(PERSO.bg){
+    var dk=lum(PERSO.bg)<0.3;
+    r.setProperty("--bg",PERSO.bg);
+    if(dk){r.setProperty("--ink","#f2eefb");r.setProperty("--muted","#b9b2cf");r.setProperty("--panel",mix(PERSO.bg,"#ffffff",0.08));r.setProperty("--line",mix(PERSO.bg,"#ffffff",0.2));r.setProperty("--accent","#8fb0ff");}
+    else{r.setProperty("--ink","#14181f");r.setProperty("--muted","#5a5470");r.setProperty("--panel","#ffffff");r.setProperty("--line",mix(PERSO.bg,"#000000",0.12));r.setProperty("--accent","#1a3aa8");}
+  }
+  if(PERSO.cas){
+    var cd=lum(PERSO.cas)<0.35;
+    r.setProperty("--con",PERSO.cas);
+    r.setProperty("--con-ink",cd?"#ffffff":"#2e1a5c");
+    r.setProperty("--con-hi",cd?"#ffffff":"#36118a");
+    r.setProperty("--con-line",mix(PERSO.cas,"#000000",0.25));
+    r.setProperty("--con-bar",mix(PERSO.cas,"#000000",0.12));
+    r.setProperty("--con-hover",mix(PERSO.cas,"#ffffff",0.2));
+  }
+  if(PERSO.font&&FONTS[PERSO.font]){r.setProperty("--font",FONTS[PERSO.font]);}
+  document.getElementById("pBg").value=PERSO.bg||"#e4d9f7";
+  document.getElementById("pCase").value=PERSO.cas||"#bda4ec";
+  document.getElementById("pFont").value=PERSO.font||"plex";
+}
+function loadPerso(){try{var r=localStorage.getItem(PKEY);if(r){var p=JSON.parse(r);if(p&&typeof p==="object"){PERSO={bg:p.bg||"",cas:p.cas||"",font:p.font||""};}}}catch(e){}}
+function savePerso(){if(ROLE!=="dev"){return;}try{localStorage.setItem(PKEY,JSON.stringify(PERSO));}catch(e){}pushDb();}
+function togglePanel(id){["persoPanel","musicPanel"].forEach(function(p){var el=document.getElementById(p);el.hidden=(p===id)?!el.hidden:true;});}
+document.getElementById("fabPerso").addEventListener("click", function(){togglePanel("persoPanel");});
+document.getElementById("fabMusic").addEventListener("click", function(){togglePanel("musicPanel");});
+document.addEventListener("keydown", function(e){if(e.key==="Escape"){togglePanel("");}});
+document.getElementById("pBg").addEventListener("input", function(e){PERSO.bg=e.target.value;applyPerso();});
+document.getElementById("pBg").addEventListener("change", savePerso);
+document.getElementById("pCase").addEventListener("input", function(e){PERSO.cas=e.target.value;applyPerso();});
+document.getElementById("pCase").addEventListener("change", savePerso);
+document.getElementById("pFont").addEventListener("change", function(e){PERSO.font=(e.target.value==="plex")?"":e.target.value;applyPerso();savePerso();});
+document.getElementById("pReset").addEventListener("click", function(){PERSO={bg:"",cas:"",font:""};applyPerso();savePerso();});
+var reorder = false;
+var HKEY = "ordre-accueil";
+var HOME_BASE = ["scripts","triche","dll","exposee","revision"];
+var HOME_ORDER = HOME_BASE.slice();
+function normHome(a){var out=[];a.concat(HOME_BASE).forEach(function(x){if(HOME_BASE.indexOf(x)>-1&&out.indexOf(x)<0){out.push(x);}});return out;}
+function loadHome(){try{var r=localStorage.getItem(HKEY);if(r){var a=JSON.parse(r);if(Array.isArray(a)){HOME_ORDER=normHome(a);}}}catch(e){}}
+function saveHome(){try{localStorage.setItem(HKEY,JSON.stringify(HOME_ORDER));}catch(e){}pushDb();}
+function applyHomeOrder(){document.querySelectorAll("#home .tile").forEach(function(t){var k=t.getAttribute("href").slice(1);var oi=HOME_ORDER.indexOf(k);t.style.order=String(oi<0?6:oi+1);});}
+function buildHomeMv(){document.querySelectorAll("#home .tile").forEach(function(t){var s=document.createElement("span");s.className="mvh";s.innerHTML='<button class="sh" type="button" data-hm="-1" aria-label="Monter">\u25b2</button><button class="sh" type="button" data-hm="1" aria-label="Descendre">\u25bc</button>';t.appendChild(s);});}
+function moveHome(key,dir){if(ROLE!=="dev"){return;}var k=HOME_ORDER.indexOf(key),m=k+dir;if(k<0||m<0||m>=HOME_ORDER.length){return;}var t=HOME_ORDER[k];HOME_ORDER[k]=HOME_ORDER[m];HOME_ORDER[m]=t;applyHomeOrder();saveHome();}
+function mvRow(id,i,n){return '<div class="mv"><button class="sh" type="button" data-id="'+id+'" data-mv="-1"'+(i===0?' disabled':'')+' aria-label="Avant">\u25c0</button><button class="sh" type="button" data-id="'+id+'" data-mv="1"'+(i===n-1?' disabled':'')+' aria-label="Après">\u25b6</button></div>';}
+function moveCase(id,dir){
+  if(ROLE!=="dev"){return;}
+  var idx=[];CASES.forEach(function(c,i){if((c.group||"triche")===curGroup){idx.push(i);}});
+  var k=-1;for(var j=0;j<idx.length;j++){if(CASES[idx[j]].id===id){k=j;}}
+  var m=k+dir;
+  if(k<0||m<0||m>=idx.length){return;}
+  var a=idx[k],b=idx[m],t=CASES[a];CASES[a]=CASES[b];CASES[b]=t;
+  saveCases();renderCases();
+}
+document.getElementById("homeReorder").addEventListener("click", function(){var h=document.getElementById("home");var on=h.classList.toggle("reorder");this.textContent=on?"Terminé":"Réorganiser les cases";});
+document.getElementById("reorderBtn").addEventListener("click", function(){reorder=!reorder;this.textContent=reorder?"Terminé":"Réorganiser";renderCases();});
+document.addEventListener("click", function(e){
+  var hb=e.target.closest(".mvh button");
+  if(e.target.closest(".tile.locked")){e.preventDefault();return;}
+  if(hb){e.preventDefault();var ht=hb.closest(".tile");moveHome(ht.getAttribute("href").slice(1),parseInt(hb.getAttribute("data-hm"),10));return;}
+  if(e.target.closest("#home.reorder .tile")){e.preventDefault();return;}
+  var mb=e.target.closest(".mv button");
+  if(mb){moveCase(mb.getAttribute("data-id"),parseInt(mb.getAttribute("data-mv"),10));}
+});
+var ME = {id:"", sid:""}, DBP = null, RDOC = {}, PEOPLE = [], ROLES = {}, INBOX = [], SESSION = false, PW = false;
+var GROUPS = [["exposee","Exposée"],["revision","Révision"],["triche","Script de triche"],["dll",".DLL"]];
+function level(){return ROLE==="dev"?"dev":(ADMIN_OK?"admin":((RDOC&&RDOC.level)||"invite"));}
+function showPanel(){return ROLE==="dev"||level()==="admin";}
+function canGroup(g){
+  if(ROLE==="dev"){return true;}
+  if(RDOC&&RDOC.blocked&&RDOC.blocked[g]){return false;}
+  if(g==="exposee"){var l=level();return l==="admin"||l==="membre";}
+  return true;
+}
+function lockTiles(){
+  var map={triche:"triCount",dll:"dllCount",exposee:"expCount",revision:"revCount"};
+  Object.keys(map).forEach(function(g){
+    var tile=document.querySelector('#home a[href="#'+g+'"]'), el=document.getElementById(map[g]), ok=canGroup(g);
+    if(tile){tile.classList.toggle("locked",!ok);}
+    if(!ok&&el){el.textContent=(g==="exposee"&&!(RDOC&&RDOC.blocked&&RDOC.blocked.exposee))?"🔒 Réservé aux membres":"🔒 Accès restreint";}
+  });
+}
+function lastRead(){try{return Number(localStorage.getItem("inbox-lu"))||0;}catch(e){return 0;}}
+function unread(){var lr=lastRead(),n=0;INBOX.forEach(function(p){(p.messages||[]).forEach(function(m){if(m.ts>lr){n++;}});});return n;}
+function updateBadge(){
+  var n=showPanel()?unread():0;
+  var b=document.getElementById("admBanner"), f=document.getElementById("fabAdmin");
+  if(b){b.hidden=!n;b.textContent="📩 "+n+(n>1?" nouveaux messages":" nouveau message")+" — ouvrir l’administration";}
+  if(f){if(n){f.setAttribute("data-n",String(n));}else{f.removeAttribute("data-n");}}
+}
+function fmtAgo(ts){
+  var s=Math.max(0,Math.round((Date.now()-ts)/1000));
+  if(s<240){return null;}
+  var m=Math.round(s/60);
+  if(m<60){return "il y a "+m+" min";}
+  var h=Math.round(m/60);
+  if(h<48){return "il y a "+h+" h";}
+  return "il y a "+Math.round(h/24)+" j";
+}
+function setAdmNote(t){var n=document.getElementById("admNote");if(n){n.textContent=t;}}
+function writeRole(sid,fn,ok){
+  if(!showPanel()||!DBP){return;}
+  var cur=JSON.parse(JSON.stringify(ROLES[sid]||{}));
+  fn(cur);
+  cur.updatedAt=Date.now();
+  DBP.doc("roles/"+sid).set(cur).then(function(){ROLES[sid]=cur;renderAdmin();if(ok){ok();}}).catch(function(){setAdmNote("Modification refusée : droit insuffisant ou code incorrect.");});
+}
+var REPLYOPEN = {}, REPLYDRAFT = {};
+function repLastRead(){try{return Number(localStorage.getItem("rep-lu"))||0;}catch(e){return 0;}}
+function repUnread(){var lr=repLastRead();return ((RDOC&&RDOC.replies)||[]).filter(function(r){return r.ts>lr;}).length;}
+function updateMsgTile(){
+  var m=document.getElementById("msgMeta");if(!m){return;}
+  var n=repUnread();
+  m.textContent=n?("📩 "+n+(n>1?" nouvelles réponses":" nouvelle réponse")):"Contacter un développeur";
+}
+function sendReply(sid){
+  var t=String(REPLYDRAFT[sid]||"").trim();
+  if(!t){setAdmNote("Écrivez votre réponse avant de l’envoyer.");return;}
+  writeRole(sid,function(r){
+    r.replies=r.replies||[];
+    r.replies.push({ts:Date.now(),text:t.slice(0,1000),from:ROLE==="dev"?"Développeur":(PSEUDO||"Modérateur")});
+    r.replies=r.replies.slice(-20);
+  },function(){REPLYDRAFT[sid]="";var a=document.activeElement;if(a&&a.blur){a.blur();}renderAdmin();setAdmNote(ADMNOTE);});
+}
+function renderAdmin(){
+  var box=document.getElementById("admPeople"), mb=document.getElementById("admMsgs");
+  if(!box||!mb){return;}
+  var lr=lastRead(), msgs=[];
+  INBOX.forEach(function(p){(p.messages||[]).forEach(function(m){msgs.push({sid:p._id,pseudo:p.pseudo||"?",ts:m.ts,text:m.text||""});});});
+  msgs.sort(function(a,b){return b.ts-a.ts;});
+  var ae=document.activeElement;
+  if(!(ae&&ae.classList&&ae.classList.contains("rtxt")&&mb.contains(ae))){
+    var seen={};
+    mb.innerHTML=msgs.length?msgs.map(function(m){
+      var sid=esc(m.sid), first=!seen[m.sid]; seen[m.sid]=true;
+      var reps=(ROLES[m.sid]&&ROLES[m.sid].replies)||[], done=reps.some(function(r){return r.ts>m.ts;}), open=!!REPLYOPEN[m.sid];
+      var h='<div class="msgrow"><span class="who">'+esc(m.pseudo)+'</span>'+(m.ts>lr?'<span class="tag-new">Nouveau</span>':'')+' <span class="when">'+esc(new Date(m.ts).toLocaleString("fr-FR"))+(done?' · ✓ Répondu':'')+'</span><p>'+esc(m.text)+'</p>';
+      if(first){
+        h+='<button class="ghost rrep" type="button" data-sid="'+sid+'">'+(open?'Fermer':'Répondre')+'</button>';
+        if(open){
+          h+=reps.map(function(r){return '<div class="msgrow reply"><span class="who">'+esc(r.from||"Équipe")+'</span> <span class="when">'+esc(new Date(r.ts).toLocaleString("fr-FR"))+'</span><p>'+esc(r.text||"")+'</p></div>';}).join("");
+          h+='<textarea class="rtxt" data-sid="'+sid+'" rows="3" maxlength="1000" placeholder="Votre réponse à '+esc(m.pseudo)+'">'+esc(REPLYDRAFT[m.sid]||"")+'</textarea>'
+            +'<button class="addbtn rsend" type="button" data-sid="'+sid+'">Envoyer la réponse</button>';
+        }
+      }
+      return h+'</div>';
+    }).join("")+'<button class="ghost" id="admRead" type="button">Tout marquer comme lu</button>':'<p class="empty">Aucun message pour l’instant.</p>';
+  }
+  var ids={};
+  PEOPLE.forEach(function(p){ids[p._id]=p;});
+  Object.keys(ROLES).forEach(function(k){if(!ids[k]){ids[k]={_id:k,pseudo:"(inconnu)",lastSeen:0};}});
+  var list=Object.keys(ids).map(function(k){return ids[k];}).sort(function(a,b){return (b.lastSeen||0)-(a.lastSeen||0);});
+  box.innerHTML=list.length?list.map(function(p){
+    var r=ROLES[p._id]||{}, st;
+    if(!p.lastSeen){st='<span class="st">Jamais vu</span>';}
+    else{var ago=fmtAgo(p.lastSeen);st=(ago===null)?'<span class="on">En ligne</span>':'<span class="st">Hors ligne, vu '+esc(ago)+'</span>';}
+    var tags=(p._id===ME.sid?' (vous)':'')+(p.role==="dev"?' · Développeur':'')+(r.banned?' · Banni':'');
+    var lv=r.level||"invite", bl=r.blocked||{}, sid=esc(p._id), ctl="";
+    if(p._id!==ME.sid&&p.role!=="dev"){
+      ctl='<div class="row"><label>Rôle <select class="rlv" data-sid="'+sid+'">'
+        +[["invite","Invité"],["membre","Membre"],["admin","Admin"]].map(function(o){return '<option value="'+o[0]+'"'+(lv===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join("")+'</select></label>'
+        +GROUPS.map(function(g){return '<label><input type="checkbox" class="rblk" data-sid="'+sid+'" data-g="'+g[0]+'"'+(bl[g[0]]?' checked':'')+'> Bloquer '+esc(g[1])+'</label>';}).join("")
+        +'<label><input type="checkbox" class="rmsg" data-sid="'+sid+'"'+(r.noMsg?' checked':'')+'> Bloquer les messages</label>'
+        +'<button class="rban" type="button" data-sid="'+sid+'">'+(r.banned?'Débannir':'Bannir')+'</button></div>';
+    }
+    return '<div class="person"><span class="who">'+esc(p.pseudo||"?")+'</span> <span class="st">#'+esc(String(p._id).slice(-4))+esc(tags)+'</span><div>'+st+'</div>'+ctl+'</div>';
+  }).join(""):'<p class="empty">Personne ne s’est encore connecté.</p>';
+}
+function admErr(){
+  if(supaOn()&&!(window.claude&&window.claude.use)){
+    setAdmNote(ROLE==="dev"?"Lecture refusée par la base : vérifiez que son code est le même que votre code développeur.":"Entrez le code administrateur pour voir les messages et les personnes.");
+    document.getElementById("admLogin").hidden=(ROLE==="dev");
+  }else{setAdmNote("Lecture impossible : cette zone demande le droit « Éditeur » sur la page.");}
+}
+function panelWatch(){
+  if(PW||!DBP){return;}
+  PW=true;
+  DBP.collection("people").onSnapshot(function(s){PEOPLE=s.docs.map(function(d){var x=d.data();x._id=d.id;return x;});renderAdmin();},admErr);
+  DBP.collection("roles").onSnapshot(function(s){ROLES={};s.docs.forEach(function(d){ROLES[d.id]=d.data();});renderAdmin();},admErr);
+  DBP.collection("inbox").onSnapshot(function(s){INBOX=s.docs.map(function(d){var x=d.data();x._id=d.id;return x;});renderAdmin();updateBadge();},admErr);
+}
+function kick(){
+  try{sessionStorage.removeItem("role");}catch(e){}
+  ROLE="";PSEUDO="";ADMIN_OK=false;
+  document.getElementById("app").hidden=true;
+  document.getElementById("gate").hidden=false;
+  gStep("gStep0");
+  document.getElementById("gErr").textContent="Accès refusé : votre accès a été suspendu.";
+}
+function applyRoleDoc(d){
+  RDOC=d||{};
+  updateMsgTile();
+  if(RDOC.banned&&ROLE==="guest"){kick();return;}
+  applyRole();
+  if(showPanel()){panelWatch();}
+  showView(true);
+}
+function register(){
+  if(!ROLE||!ME.sid||!DBP||(RDOC&&RDOC.banned&&ROLE!=="dev")){return;}
+  var first=Date.now();
+  try{first=Number(localStorage.getItem("premiere-visite"))||first;localStorage.setItem("premiere-visite",String(first));}catch(e){}
+  DBP.doc("people/"+ME.sid).set({pseudo:PSEUDO||"Valentin",role:ROLE,firstSeen:first,lastSeen:Date.now()}).catch(function(){});
+}
+function startSession(){
+  if(SESSION||!ROLE||!ME.sid||!DBP){return;}
+  SESSION=true;
+  DBP.doc("roles/"+ME.sid).onSnapshot(function(s){applyRoleDoc(s.exists?(s.data()||{}):{});},function(){});
+  register();
+  setInterval(register,120000);
+  if(showPanel()){panelWatch();}
+}
+function initIdentity(){
+  window.claude.use("user").then(function(u){return u?u.id():null;}).then(function(id){
+    if(id){ME.id=id;ME.sid=String(id).replace(/[^A-Za-z0-9_.~:@+-]/g,"_");}
+    startSession();
+  },function(){});
+}
+function checkBan(){
+  if(!DBP||!ME.sid){return Promise.resolve(false);}
+  return DBP.doc("roles/"+ME.sid).get().then(function(s){return !!(s.exists&&s.data()&&s.data().banned);},function(){return false;});
+}
+function mineGet(){try{return JSON.parse(localStorage.getItem("mes-messages")||"[]");}catch(e){return [];}}
+function mineSet(a){try{localStorage.setItem("mes-messages",JSON.stringify(a));}catch(e){}}
+function renderReplies(){
+  var rb=document.getElementById("mmReplies");if(!rb){return;}
+  var reps=((RDOC&&RDOC.replies)||[]).slice().sort(function(a,b){return b.ts-a.ts;}), lr=repLastRead();
+  rb.innerHTML=reps.length?'<h2 class="h2">Réponses</h2>'+reps.map(function(r){
+    return '<div class="msgrow reply"><span class="who">'+esc(r.from||"Équipe")+'</span>'+(r.ts>lr?'<span class="tag-new">Nouveau</span>':'')+' <span class="when">'+esc(new Date(r.ts).toLocaleString("fr-FR"))+'</span><p>'+esc(r.text||"")+'</p></div>';
+  }).join(""):"";
+  var mx=Date.now();reps.forEach(function(r){if(r.ts>mx){mx=r.ts;}});
+  try{localStorage.setItem("rep-lu",String(mx));}catch(e){}
+  updateMsgTile();
+}
+function renderMsg(){
+  renderReplies();
+  document.getElementById("mmPseudo").textContent=PSEUDO||"";
+  document.getElementById("mmInfo").textContent=(!DBP||!ME.sid)?"L’envoi de messages n’est pas disponible avec votre accès actuel.":"";
+  document.getElementById("mmSent").innerHTML=mineGet().map(function(m){return '<div class="msgrow"><span class="when">'+esc(new Date(m.ts).toLocaleString("fr-FR"))+'</span><p>'+esc(m.text)+'</p></div>';}).join("");
+}
+function sendMsg(){
+  var err=document.getElementById("mmErr"), t=document.getElementById("mmText").value.trim();
+  var refus=(window.claude&&window.claude.use)?"Envoi impossible avec votre accès actuel. Demandez au développeur le droit « Contributeur » sur la page.":"Envoi impossible pour l’instant (réseau ou accès suspendu).";
+  err.textContent="";
+  if(!t){err.textContent="Écrivez votre message.";return;}
+  if(RDOC&&RDOC.noMsg){err.textContent="Vous ne pouvez pas envoyer de message pour l’instant.";return;}
+  if(!DBP||!ME.sid){err.textContent=refus;return;}
+  var l=mineGet();l.unshift({ts:Date.now(),text:t.slice(0,1000)});l=l.slice(0,20);
+  DBP.doc("inbox/"+ME.sid).set({pseudo:PSEUDO||"?",messages:l,updatedAt:Date.now()}).then(function(){
+    mineSet(l);
+    document.getElementById("mmText").value="";
+    document.getElementById("mmForm").hidden=true;
+    renderMsg();
+    document.getElementById("mmInfo").textContent="Message envoyé. Le développeur et les administrateurs le verront à leur prochaine visite.";
+  },function(){err.textContent=refus;});
+}
+document.getElementById("fabAdmin").addEventListener("click", function(){location.hash="admin";});
+document.getElementById("mmTile").addEventListener("click", function(e){e.preventDefault();var f=document.getElementById("mmForm");f.hidden=!f.hidden;if(!f.hidden){document.getElementById("mmText").focus();}});
+document.getElementById("mmClose").addEventListener("click", function(){document.getElementById("mmForm").hidden=true;});
+document.getElementById("mmSend").addEventListener("click", sendMsg);
+document.addEventListener("input", function(e){var t=e.target;if(t.classList&&t.classList.contains("rtxt")){REPLYDRAFT[t.getAttribute("data-sid")]=t.value;}});
+document.addEventListener("click", function(e){
+  var b=e.target.closest(".rrep");
+  if(b){var a=document.activeElement;if(a&&a.blur){a.blur();}var sid=b.getAttribute("data-sid");REPLYOPEN[sid]=!REPLYOPEN[sid];renderAdmin();return;}
+  b=e.target.closest(".rsend");
+  if(b){sendReply(b.getAttribute("data-sid"));}
+});
+document.addEventListener("change", function(e){
+  var t=e.target, sid=t.getAttribute&&t.getAttribute("data-sid");
+  if(!sid){return;}
+  if(t.classList.contains("rlv")){writeRole(sid,function(r){r.level=t.value;});}
+  else if(t.classList.contains("rblk")){writeRole(sid,function(r){r.blocked=r.blocked||{};r.blocked[t.getAttribute("data-g")]=t.checked;});}
+  else if(t.classList.contains("rmsg")){writeRole(sid,function(r){r.noMsg=t.checked;});}
+});
+document.addEventListener("click", function(e){
+  var b=e.target.closest(".rban");
+  if(b){var sid=b.getAttribute("data-sid");writeRole(sid,function(r){r.banned=!r.banned;});return;}
+  if(e.target.closest("#admRead")){try{localStorage.setItem("inbox-lu",String(Date.now()));}catch(x){}renderAdmin();updateBadge();}
+});
+var DEVPASS = "", SUPA_LAST = 0, supaTimer = null;
+function supaOn(){return !!(SUPA.url&&SUPA.key);}
+function supaBase(){return SUPA.url.replace(/\/+$/,"");}
+function supaHeaders(){
+  var h={"apikey":SUPA.key,"Content-Type":"application/json"};
+  if(SUPA.key.indexOf("sb_")!==0){h["Authorization"]="Bearer "+SUPA.key;}
+  return h;
+}
+function supaLoad(quiet){
+  if(!supaOn()){return;}
+  if(!quiet){setSync("Mémoire du site : connexion…");}
+  fetch(supaBase()+"/rest/v1/site_state?id=eq.1&select=data",{headers:supaHeaders()}).then(function(r){if(!r.ok){var e=new Error("http");e.status=r.status;throw e;}return r.json();}).then(function(rows){
+    var d=rows&&rows[0]&&rows[0].data;
+    if(d&&typeof d==="object"&&d.updatedAt&&d.updatedAt!==SUPA_LAST){SUPA_LAST=d.updatedAt;applyRemote(d);}
+    if(!quiet){setSync("Mémoire du site : synchronisée.");}
+  }).catch(function(e){if(!quiet){setSync("Mémoire du site injoignable"+(e&&e.status?" (erreur "+e.status+")":" (réseau : "+String(e&&e.message||e).slice(0,90)+")")+" : vos ajouts restent sur cet appareil.");}});
+}
+function supaPush(){
+  if(ROLE!=="dev"||!supaOn()){return;}
+  if(!DEVPASS){setSync("Enregistrement en ligne impossible : reconnectez-vous en développeur.");return;}
+  clearTimeout(supaTimer);
+  supaTimer=setTimeout(function(){
+    var stamp=Date.now();
+    SUPA_LAST=stamp;
+    var body={scripts:SCRIPTS.filter(function(s){return s.custom;}),cases:CASES,perso:PERSO,homeOrder:HOME_ORDER,updatedAt:stamp};
+    fetch(supaBase()+"/rest/v1/rpc/save_state",{method:"POST",headers:supaHeaders(),body:JSON.stringify({p_pass:DEVPASS,p_data:body})}).then(function(r){
+      if(r.ok){setSync("Mémoire du site : enregistré.");}
+      else{r.text().then(function(t){setSync("Enregistrement refusé (erreur "+r.status+") : "+String(t||"").slice(0,140));});}
+    }).catch(function(){setSync("Enregistrement en ligne impossible : vos ajouts restent sur cet appareil.");});
+  },600);
+}
+var ADMPASS = "", ADMTICKS = [], ADMNOTE = "Gérez les personnes qui visitent le site : rôles, restrictions et bannissements.";
+function clientId(){
+  var k="client-id", v="";
+  try{v=localStorage.getItem(k)||"";}catch(e){}
+  if(!v){
+    v="c_"+Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
+    try{localStorage.setItem(k,v);}catch(e){}
+  }
+  return v;
+}
+function rpc(name,args){
+  return fetch(supaBase()+"/rest/v1/rpc/"+name,{method:"POST",headers:supaHeaders(),body:JSON.stringify(args)}).then(function(r){
+    if(!r.ok){return r.text().then(function(t){var e=new Error(t||"http");e.status=r.status;throw e;});}
+    return r.text().then(function(t){return t?JSON.parse(t):null;});
+  });
+}
+function restGet(q){return fetch(supaBase()+"/rest/v1/"+q,{headers:supaHeaders()}).then(function(r){if(!r.ok){throw new Error("http");}return r.json();});}
+function adminPass(){return ROLE==="dev"?DEVPASS:ADMPASS;}
+function snapDoc(row){return {exists:!!row,id:row?row.id:"",data:function(){return row?row.data:undefined;}};}
+function snapCol(rows){return {docs:rows.map(function(r){return {id:r.id,data:function(){return r.data;}};})};}
+var SUPADB = {
+  doc:function(path){
+    var p=path.split("/"), kind=p[0], id=p[1];
+    return {
+      get:function(){
+        if(kind==="roles"){return restGet("site_roles?id=eq."+encodeURIComponent(id)+"&select=id,data").then(function(rows){return snapDoc(rows[0]);});}
+        return Promise.resolve(snapDoc(null));
+      },
+      set:function(data){
+        if(kind==="people"){return rpc("heartbeat",{p_id:id,p_data:data});}
+        if(kind==="inbox"){return rpc("send_message",{p_id:id,p_data:data});}
+        if(kind==="roles"){return rpc("set_role",{p_pass:adminPass(),p_id:id,p_data:data});}
+        return Promise.reject(new Error("path"));
+      },
+      onSnapshot:function(cb,err){
+        function tick(){SUPADB.doc(path).get().then(cb,err||function(){});}
+        tick();
+        setInterval(function(){if(!document.hidden){tick();}},30000);
+      }
+    };
+  },
+  collection:function(name){
+    return {onSnapshot:function(cb,err){
+      function tick(){rpc("admin_list",{p_pass:adminPass(),p_kind:name}).then(function(rows){setAdmNote(ADMNOTE);cb(snapCol(rows||[]));},err||function(){});}
+      ADMTICKS.push(tick);
+      tick();
+      setInterval(function(){if(!document.hidden){tick();}},30000);
+    }};
+  }
+};
+var SUPA_ASSETS = {
+  upload:function(file,opts){
+    return new Promise(function(res,rej){
+      if(file.size>3000000){rej({code:"too_large"});return;}
+      var fr=new FileReader();
+      fr.onerror=function(){rej({code:"read"});};
+      fr.onload=function(){
+        var b64=String(fr.result).split(",")[1]||"";
+        var id="d_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+        rpc("save_doc",{p_pass:DEVPASS,p_id:id,p_name:file.name,p_type:(opts&&opts.type)||file.type,p_data:b64}).then(function(){res({id:id,sizeBytes:file.size});},function(){rej({code:"other"});});
+      };
+      fr.readAsDataURL(file);
+    });
+  },
+  delete:function(id){return rpc("delete_doc",{p_pass:DEVPASS,p_id:id});}
+};
+document.addEventListener("click", function(e){
+  var b=e.target.closest("[data-doc]");
+  if(!b){return;}
+  var id=b.getAttribute("data-doc"), w=window.open("","_blank");
+  restGet("site_docs?id=eq."+encodeURIComponent(id)+"&select=data,type").then(function(rows){
+    var r=rows[0];
+    if(!r){throw new Error("absent");}
+    var bin=atob(r.data), arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++){arr[i]=bin.charCodeAt(i);}
+    var url=URL.createObjectURL(new Blob([arr],{type:r.type||"application/octet-stream"}));
+    if(w){w.location.href=url;}else{location.href=url;}
+  }).catch(function(){if(w){w.close();}setSync("Ouverture du document impossible.");});
+});
+document.getElementById("admGo").addEventListener("click", function(){
+  ADMPASS=document.getElementById("admCode").value.trim();
+  try{sessionStorage.setItem("ap",ADMPASS);}catch(e){}
+  document.getElementById("admLogin").hidden=true;
+  ADMTICKS.forEach(function(f){f();});
+});
+function supaInit(){
+  if((window.claude&&window.claude.use)||!supaOn()){return;}
+  DBP=SUPADB; ME.id=clientId(); ME.sid=ME.id;
+  try{ADMPASS=sessionStorage.getItem("ap")||"";}catch(e){}
+  supaLoad(false);
+  setInterval(function(){if(!document.hidden){supaLoad(true);}},60000);
+  startSession();
+}
+function fmtSize(n){
+  if(n<1024){return n+" o";}
+  if(n<1048576){return (n/1024).toFixed(1).replace(".",",")+" Ko";}
+  return (n/1048576).toFixed(1).replace(".",",")+" Mo";
+}
+function toggleForm(id,focusId){var f=document.getElementById(id);f.hidden=!f.hidden;if(!f.hidden){document.getElementById(focusId).focus();}}
+document.getElementById("addCaseBtn").addEventListener("click", function(){toggleForm("caseForm","cName");});
+document.getElementById("cCancel").addEventListener("click", closeCaseForm);
+document.getElementById("cSave").addEventListener("click", function(){
+  if(ROLE!=="dev"){return;}
+  var name=document.getElementById("cName").value.trim();
+  if(!name){document.getElementById("cErr").textContent="Donnez un nom à la case.";return;}
+  CASES.push({id:"case-"+Date.now(),name:name,group:curGroup,items:[]});
+  saveCases();closeCaseForm();showView();
+});
+document.getElementById("addItemBtn").addEventListener("click", function(){toggleForm("itemForm","iTitle");});
+document.getElementById("addFileBtn").addEventListener("click", function(){document.getElementById("fileInput").click();});
+function closeUrlForm(){document.getElementById("urlForm").hidden=true;document.getElementById("uErr").textContent="";document.getElementById("uTitle").value="";document.getElementById("uUrl").value="";}
+document.getElementById("addUrlBtn").addEventListener("click", function(){toggleForm("urlForm","uUrl");});
+document.getElementById("uCancel").addEventListener("click", closeUrlForm);
+document.getElementById("uSave").addEventListener("click", function(){
+  if(ROLE!=="dev"){return;}
+  var u=document.getElementById("uUrl").value.trim();
+  var t=document.getElementById("uTitle").value.trim();
+  if(!curCase){return;}
+  if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u)){u="https://"+u;}
+  var host="";
+  try{var o=new URL(u);if(o.protocol!=="https:"&&o.protocol!=="http:"){throw 0;}host=o.hostname;}catch(e){document.getElementById("uErr").textContent="Entrez une adresse valide, par exemple https://exemple.fr";return;}
+  curCase.items.unshift({id:"l"+Date.now(),kind:"url",title:t||host,url:u});
+  saveCases();closeUrlForm();renderItems(curCase);
+});
+var EXT = {pdf:"application/pdf",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml",mp4:"video/mp4",webm:"video/webm",csv:"text/csv",md:"text/markdown",json:"application/json",txt:"text/plain"};
+function typeOf(f){var m=/\.([a-z0-9]+)$/i.exec(f.name);return (m&&EXT[m[1].toLowerCase()])||"";}
+document.getElementById("fileInput").addEventListener("change", function(e){
+  var input=e.target, fs=Array.prototype.slice.call(input.files||[]), target=curCase;
+  input.value="";
+  if(ROLE!=="dev"||!target||!fs.length){return;}
+  var d=new Date().toLocaleDateString("fr-FR");
+  var real=(curGroup==="exposee"||curGroup==="revision");
+  var note=document.getElementById("fileNote");
+  function fiche(f,i){target.items.unshift({id:"f"+Date.now()+i,kind:"file",title:f.name,size:f.size,date:d});}
+  function done(msgs){saveCases();if(curCase===target){renderItems(target);}if(msgs.length){note.textContent=msgs.join(" ");}}
+  if(!real){fs.forEach(fiche);done([]);return;}
+  note.textContent="Envoi en cours…";
+  var getA=(window.claude&&window.claude.use)?window.claude.use("assets"):Promise.resolve((supaOn()&&ROLE==="dev"&&DEVPASS)?SUPA_ASSETS:null);
+  getA.then(function(as){
+    var msgs=[];
+    return Promise.all(fs.map(function(f,i){
+      var t=typeOf(f);
+      if(!t){fiche(f,i);msgs.push("« "+f.name+" » : format non stocké (Word par exemple), seule sa fiche est enregistrée.");return null;}
+      if(!as){fiche(f,i);msgs.push("« "+f.name+" » : le stockage de fichiers n’est pas disponible ici (ou réservé aux éditeurs de la page), seule sa fiche est enregistrée.");return null;}
+      return as.upload(f,{type:t}).then(function(r){
+        target.items.unshift({id:"d"+Date.now()+i,kind:"doc",title:f.name,asset:r.id,store:((window.claude&&window.claude.use)?"":"supa"),size:r.sizeBytes,type:t,date:d});
+      },function(err){
+        fiche(f,i);
+        var c=err&&err.code;
+        msgs.push("« "+f.name+" » : "+(c==="too_large"?("fichier trop volumineux ("+((window.claude&&window.claude.use)?"20":"3")+" Mo max)"):(c==="quota_or_state"?"espace de stockage plein":"envoi impossible"))+", seule sa fiche est enregistrée.");
+      });
+    })).then(function(){return msgs;});
+  }).then(function(msgs){
+    done(msgs);
+    if(!msgs.length){note.textContent="Document enregistré sur le site.";}
+  },function(){fs.forEach(fiche);done(["Envoi impossible pour l’instant, seules les fiches sont enregistrées."]);});
+});
+document.getElementById("iCancel").addEventListener("click", closeItemForm);
+document.getElementById("iSave").addEventListener("click", function(){
+  if(ROLE!=="dev"){return;}
+  var title=document.getElementById("iTitle").value.trim();
+  var code=document.getElementById("iCode").value.replace(/\s+$/,"");
+  if(!curCase){return;}
+  if(!title||!code){document.getElementById("iErr").textContent="Donnez un titre et collez le code du script.";return;}
+  curCase.items.unshift({id:"i"+Date.now(),title:title,code:code});
+  saveCases();closeItemForm();renderItems(curCase);
+});
+document.addEventListener("click", function(e){
+  var ic=e.target.closest(".icopy");
+  if(ic){
+    var c1=caseById(ic.getAttribute("data-c"));
+    var it=c1&&c1.items.filter(function(x){return x.id===ic.getAttribute("data-i");})[0];
+    if(it){copyText(it.code, ic);}
+    return;
+  }
+  var dl=e.target.closest(".idel");
+  if(dl&&ROLE==="dev"){
+    var c2=caseById(dl.getAttribute("data-c"));
+    if(c2){
+      var gone=c2.items.filter(function(x){return x.id===dl.getAttribute("data-i");})[0];
+      if(gone&&gone.kind==="doc"&&gone.asset&&window.claude&&window.claude.use){window.claude.use("assets").then(function(a){if(a){a.delete(gone.asset).catch(function(){});}},function(){});}
+      if(gone&&gone.kind==="doc"&&gone.store==="supa"&&DEVPASS){SUPA_ASSETS.delete(gone.asset).catch(function(){});}
+      c2.items=c2.items.filter(function(x){return x.id!==dl.getAttribute("data-i");});saveCases();renderItems(c2);}
+  }
+});
+var LANG = {bat:"bat", vbs:"vb", ps1:"powershell", sh:"bash", exe:"csharp"};
+function shareText(s){return s.file+"\n\n"+s.code;}
+function discordText(s){return "**"+s.file+"**\n```"+(LANG[s.type]||"")+"\n"+s.code+"\n```";}
+function msg(id,t){var m=document.getElementById("msg-"+id);if(m){m.textContent=t;}}
+function shareRow(s){
+  var mail="mailto:?subject="+encodeURIComponent(s.file)+"&body="+encodeURIComponent(shareText(s));
+  return '<div class="share"><span>Partager :</span>'
+   +'<a class="sh" href="'+mail+'" target="_blank" rel="noopener">Mail</a>'
+   +'<button class="sh" type="button" data-net="discord" data-id="'+s.id+'">Discord</button>'
+   +'<button class="sh" type="button" data-net="snapchat" data-id="'+s.id+'">Snapchat</button>'
+   +(navigator.share?'<button class="sh" type="button" data-net="native" data-id="'+s.id+'">Autre…</button>':'')
+   +'</div><p class="shmsg" id="msg-'+s.id+'" aria-live="polite"></p>';
+}
+function clip(text,ok,fail){
+  function fb(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);if(r){ok();}else{fail();}}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fb);}else{fb();}}catch(e){fb();}
+}
+var GATE_HASH = "9e4067dbbd7fee94a956e593b9e4e0b06d51e9712df11b6179e9e7c008261247";
+function sha(s){var b=new TextEncoder().encode(s);return crypto.subtle.digest("SHA-256",b).then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(x){return ("0"+x.toString(16)).slice(-2);}).join("");});}
+var ROLE = "", PSEUDO = "", ADMIN_OK = false;
+function applyRole(){
+  document.body.classList.toggle("guest", ROLE!=="dev");
+  document.body.classList.toggle("show-admin", showPanel());
+  updateBadge();
+}
+function setRole(role,pseudo,isAdmin){
+  ROLE=role; PSEUDO=pseudo||""; ADMIN_OK=!!isAdmin&&role!=="dev";
+  document.getElementById("helloName").textContent=PSEUDO||"Valentin";
+  document.getElementById("gate").hidden=true;
+  document.getElementById("app").hidden=false;
+  applyRole();
+  try{sessionStorage.setItem("role",(role==="dev"?"dev:":(ADMIN_OK?"admin:":"guest:"))+PSEUDO);}catch(e){}
+  showView();
+  startSession();register();
+}
+/* Comptes : pseudo + série de 5 chiffres (empreinte SHA-256), enregistrés sur cet appareil */
+var AKEY = "comptes-site";
+function acctGet(){try{var o=JSON.parse(localStorage.getItem(AKEY)||"{}");return (o&&typeof o==="object")?o:{};}catch(e){return {};}}
+function acctSet(o){try{localStorage.setItem(AKEY,JSON.stringify(o));return true;}catch(e){return false;}}
+function pKey(p){return p.toLowerCase();}
+function pinHash(p,pin){return sha("compte|"+pKey(p)+"|"+pin);}
+function cleanPseudo(v){return String(v||"").trim().replace(/\s+/g," ");}
+function gErr(t){document.getElementById("gErr").textContent=t||"";}
+function gStep(s){
+  ["gStep0","gStepLogin","gStepSignup"].forEach(function(id){document.getElementById(id).hidden=(id!==s);});
+  gErr("");
+  if(s==="gStepLogin"){syncRole();document.getElementById("gPseudo").focus();}
+  if(s==="gStepSignup"){document.getElementById("sPseudo").focus();}
+}
+function syncRole(){
+  var r=document.getElementById("gRole").value;
+  document.getElementById("gSecure").hidden=false;
+  document.getElementById("gCodeBox").hidden=(r==="guest");
+  document.getElementById("gPseudoBox").hidden=(r==="dev");
+  document.getElementById("gPinBox").hidden=(r==="dev");
+  var lbl=r==="dev"?"Code développeur":"Code administrateur";
+  document.getElementById("gCodeLbl").textContent=lbl;
+  document.getElementById("gCode").placeholder=lbl;
+  gErr("");
+}
+function banned(){gErr("Accès refusé : votre accès a été suspendu.");}
+/* Vérifie le code administrateur auprès de la base (échoue = faux, réseau = null) */
+function verifyAdmin(code){
+  if(!(supaOn()&&!(window.claude&&window.claude.use))){return Promise.resolve(null);}
+  return rpc("admin_list",{p_pass:code,p_kind:"roles"}).then(function(){return true;},function(e){return (e&&e.status)?false:null;});
+}
+function signupGo(){
+  var p=cleanPseudo(document.getElementById("sPseudo").value), pin=document.getElementById("sPin").value.trim();
+  if(!p){gErr("Choisissez un pseudo.");return;}
+  if(!/^\d{5}$/.test(pin)){gErr("La série doit contenir exactement 5 chiffres.");return;}
+  if(!(window.crypto&&crypto.subtle)){gErr("Ce navigateur ne peut pas protéger le compte.");return;}
+  var all=acctGet();
+  if(all[pKey(p)]){gErr("Ce pseudo existe déjà. Choisissez-en un autre ou connectez-vous.");return;}
+  pinHash(p,pin).then(function(h){
+    all[pKey(p)]={pseudo:p,h:h,created:Date.now()};
+    if(!acctSet(all)){gErr("Impossible d’enregistrer le compte sur cet appareil.");return;}
+    checkBan().then(function(b){if(b){banned();return;}setRole("guest",p,false);});
+  },function(){gErr("Création impossible. Réessayez.");});
+}
+function devGo(){
+  var code=document.getElementById("gCode").value.trim();
+  if(!code){gErr("Entrez le code développeur.");return;}
+  if(!(window.crypto&&crypto.subtle)){gErr("Ce navigateur ne peut pas vérifier le code.");return;}
+  sha("mes-scripts|"+code).then(function(h){
+    if(h===GATE_HASH){DEVPASS=code;try{sessionStorage.setItem("dp",code);}catch(e){}setRole("dev","Valentin",false);}
+    else{gErr("Code développeur incorrect.");document.getElementById("gCode").value="";}
+  },function(){gErr("Vérification impossible. Réessayez.");});
+}
+function loginGo(){
+  if(document.getElementById("gRole").value==="dev"){devGo();return;}
+  var p=cleanPseudo(document.getElementById("gPseudo").value), role=document.getElementById("gRole").value;
+  if(!p){gErr("Entrez votre pseudo.");return;}
+  var acc=acctGet()[pKey(p)];
+  if(!acc){gErr("Ce pseudo n’existe pas. Créez d’abord un compte.");return;}
+  var code=document.getElementById("gCode").value.trim(), pin=document.getElementById("gPin").value.trim();
+  if(role==="guest"){
+    if(!/^\d{5}$/.test(pin)){gErr("Entrez votre série de 5 chiffres.");return;}
+    if(!(window.crypto&&crypto.subtle)){gErr("Ce navigateur ne peut pas vérifier la série.");return;}
+    pinHash(acc.pseudo,pin).then(function(h){
+      if(h!==acc.h){gErr("Série de 5 chiffres incorrecte.");document.getElementById("gPin").value="";return;}
+      checkBan().then(function(b){if(b){banned();return;}setRole("guest",acc.pseudo,false);});
+    },function(){gErr("Vérification impossible. Réessayez.");});
+    return;
+  }
+  if(!code){gErr(role==="dev"?"Entrez le code développeur.":"Entrez le code administrateur.");return;}
+  if(!/^\d{5}$/.test(pin)){gErr("Entrez votre série de 5 chiffres.");return;}
+  if(!(window.crypto&&crypto.subtle)){gErr("Ce navigateur ne peut pas vérifier les codes.");return;}
+  pinHash(acc.pseudo,pin).then(function(h){
+    if(h!==acc.h){gErr("Série de 5 chiffres incorrecte.");document.getElementById("gPin").value="";return;}
+    return verifyAdmin(code).then(function(ok){
+      if(ok===true){
+        ADMPASS=code;try{sessionStorage.setItem("ap",code);}catch(e){}
+        checkBan().then(function(b){if(b){banned();return;}setRole("guest",acc.pseudo,true);});
+      }else if(ok===false){gErr("Code administrateur incorrect.");document.getElementById("gCode").value="";}
+      else{gErr("Impossible de vérifier le code administrateur pour l’instant. Réessayez.");}
+    });
+  }).catch(function(){gErr("Vérification impossible. Réessayez.");});
+}
+document.getElementById("gToLogin").addEventListener("click", function(){gStep("gStepLogin");});
+document.getElementById("gToSignup").addEventListener("click", function(){gStep("gStepSignup");});
+document.querySelectorAll("[data-back]").forEach(function(b){b.addEventListener("click", function(){gStep("gStep0");});});
+document.getElementById("gRole").addEventListener("change", syncRole);
+document.getElementById("gLoginGo").addEventListener("click", loginGo);
+document.getElementById("gSignupGo").addEventListener("click", signupGo);
+["gPseudo","gCode","gPin"].forEach(function(id){document.getElementById(id).addEventListener("keydown", function(e){if(e.key==="Enter"){loginGo();}});});
+["sPseudo","sPin"].forEach(function(id){document.getElementById(id).addEventListener("keydown", function(e){if(e.key==="Enter"){signupGo();}});});
+["gPin","sPin"].forEach(function(id){document.getElementById(id).addEventListener("input", function(){this.value=this.value.replace(/\D/g,"").slice(0,5);});});
+document.getElementById("logoutBtn").addEventListener("click", function(){
+  try{["role","dp","ap"].forEach(function(k){sessionStorage.removeItem(k);});}catch(e){}
+  location.reload();
+});
+function loadCustom(){try{var r=localStorage.getItem(KEY);if(r){var a=JSON.parse(r);if(Array.isArray(a)){SCRIPTS=a.concat(SCRIPTS);}}}catch(e){}}
+function saveCustom(){try{localStorage.setItem(KEY,JSON.stringify(SCRIPTS.filter(function(s){return s.custom;})));}catch(e){}pushDb();}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function split(f){var i=f.lastIndexOf(".");return [f.slice(0,i), f.slice(i)];}
+
+function renderDir(){
+  document.getElementById("dir").innerHTML = SCRIPTS.map(function(s){
+    return '<a href="#'+s.id+'" data-go="'+s.id+'">'+esc(s.file)+'</a>';
+  }).join("");
+}
+
+function render(){
+  var q = state.q.trim().toLowerCase();
+  var items = SCRIPTS.filter(function(s){
+    return (state.t==="all"||s.type===state.t) && (!q || (s.file+" "+s.desc).toLowerCase().indexOf(q)>-1);
+  });
+  document.getElementById("count").textContent = items.length + (items.length>1?" scripts":" script");
+  var list = document.getElementById("list");
+  if(!items.length){list.innerHTML='<p class="empty">Aucun script ne correspond. Essayez un autre mot ou choisissez « Tous ».</p>';return;}
+  list.innerHTML = items.map(function(s){
+    var p = split(s.file);
+    return '<details id="'+s.id+'"><summary><span class="name mono">'+esc(p[0])+'<span class="ext">'+esc(p[1])+'</span></span>'
+      +'<span class="desc">'+esc(s.desc)+'</span></summary>'
+      +'<div class="body"><p class="use">'+esc(s.use)+'</p>'
+      +'<div class="codewrap"><button class="copy" data-id="'+s.id+'">Copier</button><pre class="mono"><code>'+esc(s.code)+'</code></pre></div>'+shareRow(s)+(s.custom?'<button class="del" data-id="'+s.id+'">Supprimer ce script</button>':'')+'</div></details>';
+  }).join("");
+  openFromHash();
+}
+
+function openFromHash(){
+  var id = location.hash.replace("#","");
+  var el = id && document.getElementById(id);
+  if(el && el.tagName==="DETAILS"){el.open = true; el.scrollIntoView({block:"start"});}
+}
+
+function copyText(text, btn){
+  function done(){btn.textContent="Copié"; setTimeout(function(){btn.textContent="Copier";},1600);}
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy"); done();}catch(e){btn.textContent="Sélectionnez le code";}
+    document.body.removeChild(ta);
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done, fallback);}
+    else{fallback();}
+  }catch(e){fallback();}
+}
+
+document.addEventListener("click", function(e){
+  var chip = e.target.closest(".chip");
+  if(chip){
+    state.t = chip.getAttribute("data-t");
+    document.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed", c===chip ? "true":"false");});
+    render(); return;
+  }
+  var cp = e.target.closest(".copy");
+  if(cp){
+    var s = SCRIPTS.filter(function(x){return x.id===cp.getAttribute("data-id");})[0];
+    if(s) copyText(s.code, cp);
+  }
+});
+function closeForm(){document.getElementById("addForm").hidden=true;document.getElementById("fErr").textContent="";["fTitle","fDesc","fCode"].forEach(function(i){document.getElementById(i).value="";});}
+function saveForm(){
+  if(ROLE!=="dev"){return;}
+  var title=document.getElementById("fTitle").value.trim();
+  var ext=document.getElementById("fType").value;
+  var desc=document.getElementById("fDesc").value.trim();
+  var code=document.getElementById("fCode").value.replace(/\s+$/,"");
+  if(!title||!code){document.getElementById("fErr").textContent="Donnez un titre et collez le code du script.";return;}
+  var name=title.replace(/[\\\/:*?"<>|]/g,"").replace(/\s+/g,"-");
+  SCRIPTS.unshift({id:"u"+Date.now(),file:name+"."+ext,type:ext,desc:desc||"Script ajouté.",use:"Script ajouté par vous.",code:code,custom:true});
+  saveCustom();
+  state.t="all";state.q="";document.getElementById("q").value="";
+  document.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c.getAttribute("data-t")==="all"?"true":"false");});
+  closeForm();renderDir();render();
+}
+document.getElementById("addBtn").addEventListener("click", function(){var f=document.getElementById("addForm");f.hidden=!f.hidden;if(!f.hidden){document.getElementById("fTitle").focus();}});
+document.getElementById("fCancel").addEventListener("click", closeForm);
+document.getElementById("fSave").addEventListener("click", saveForm);
+document.addEventListener("click", function(e){var d=e.target.closest(".del");if(!d||ROLE!=="dev"){return;}SCRIPTS=SCRIPTS.filter(function(s){return s.id!==d.getAttribute("data-id");});saveCustom();renderDir();render();});
+document.getElementById("q").addEventListener("input", function(e){state.q = e.target.value; render();});
+window.addEventListener("hashchange", showView);
+
+loadCustom();
+renderDir();
+render();
+
+document.addEventListener("click", function(e){
+  var b=e.target.closest(".sh[data-net]"); if(!b){return;}
+  var s=SCRIPTS.filter(function(x){return x.id===b.getAttribute("data-id");})[0]; if(!s){return;}
+  var net=b.getAttribute("data-net");
+  if(net==="native"){
+    try{navigator.share({title:s.file,text:shareText(s)}).catch(function(){});}catch(err){msg(s.id,"Le partage n’est pas disponible ici. Utilisez Mail, Discord ou Snapchat.");}
+    return;
+  }
+  var text = net==="discord" ? discordText(s) : shareText(s);
+  var name = net==="discord" ? "Discord" : "Snapchat";
+  clip(text, function(){
+    var t="Copié. Collez-le dans "+name+".";
+    if(net==="discord" && text.length>2000){t+=" Attention : Discord limite un message à 2 000 caractères, envoyez-le en plusieurs parties.";}
+    msg(s.id,t);
+    try{window.open(net==="discord"?"https://discord.com/channels/@me":"https://web.snapchat.com","_blank","noopener");}catch(err){}
+  }, function(){msg(s.id,"Copie impossible. Sélectionnez le code et copiez-le à la main.");});
+});
+
+try{
+  var rs=sessionStorage.getItem("role")||"";
+  if(rs==="dev"||rs.indexOf("dev:")===0){try{DEVPASS=sessionStorage.getItem("dp")||"";}catch(e){}setRole("dev",rs.length>4?rs.slice(4):"Valentin",false);}
+  else if(rs.indexOf("admin:")===0&&rs.length>6){setRole("guest",rs.slice(6),true);}
+  else if(rs.indexOf("guest:")===0&&rs.length>6){setRole("guest",rs.slice(6),false);}
+}catch(e){}
+loadCases();
+showView();
+loadPerso();
+applyPerso();
+loadHome();
+buildHomeMv();
+applyHomeOrder();
+initDb();
+supaInit();
+(function(){
+  var box=document.getElementById("cookie");
+  function seen(){
+    try{if(document.cookie.indexOf("site_cookies=ok")>-1){return true;}}catch(e){}
+    try{if(localStorage.getItem("site_cookies")==="ok"){return true;}}catch(e){}
+    return false;
+  }
+  if(!seen()){box.hidden=false;}
+  document.getElementById("cookieOk").addEventListener("click", function(){
+    try{document.cookie="site_cookies=ok; max-age=31536000; path=/; SameSite=Lax";}catch(e){}
+    try{localStorage.setItem("site_cookies","ok");}catch(e){}
+    box.hidden=true;
+  });
+})();
+</script>
+</body>
+</html>
